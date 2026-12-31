@@ -1,0 +1,66 @@
+// 02 Organize downloads: sort the files in a messy folder into folders by type. Unofficial, by The Drunk Kraken.
+// Safe by default: it only shows what it would do. Add "go" to really move files: blood run -- go
+namespace organize
+
+pub fn extension(name: str) -> str {
+    let parts = name.split(".")
+    if parts.len() < 2 { return "" }
+    std.text.ascii_lower_str(parts[parts.len() - 1].clone())
+}
+
+pub fn folder_for(ext: str) -> str {
+    if " jpg jpeg png gif webp heic ".contains(" $ext ") { return "Images" }
+    if " pdf doc docx txt odt md ".contains(" $ext ") { return "Documents" }
+    if " mp3 wav flac m4a ".contains(" $ext ") { return "Music" }
+    if " mp4 mov mkv webm ".contains(" $ext ") { return "Videos" }
+    if " zip tar gz rar 7z ".contains(" $ext ") { return "Archives" }
+    if " csv xls xlsx ods ".contains(" $ext ") { return "Spreadsheets" }
+    "Other"
+}
+
+pub fn move_file(from: str, to: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
+    let cmd = std.sys.command("mv")
+    std.sys.arg(mut cmd, "-n")
+    std.sys.arg(mut cmd, from)
+    std.sys.arg(mut cmd, to)
+    let _ = std.sys.Process.run(cmd)?
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let folder = "downloads"
+    let args = std.os.args()
+    let really = args.len() > 0 && args[0] == "go"
+    try {
+        let names: Vec<str> = []
+        for e in std.sys.Fs.list(folder)? {
+            if e.kind is .File && !e.name.starts_with(".") { names.push(e.name.clone()) }
+        }
+        names.sort()
+        for name in names {
+            let target_dir = folder_for(extension(name))
+            if really {
+                std.sys.Fs.make_dir_all(std.path.join(folder, target_dir))?
+                move_file(std.path.join(folder, name), std.path.join(std.path.join(folder, target_dir), name))?
+                std.sys.Stdio.write_out("Moved $name -> ${target_dir}/\n")?
+            } else {
+                std.sys.Stdio.write_out("Would move $name -> ${target_dir}/\n")?
+            }
+        }
+        if names.is_empty() { std.sys.Stdio.write_out("Nothing to organize. The folder is tidy!\n")? }
+        if !really && !names.is_empty() { std.sys.Stdio.write_out("Preview only. Run: blood run -- go\n")? }
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Something went wrong. Is there a folder called $folder next to main.blood?")
+            1
+        }
+    }
+}
+
+test "files go to the right folder" {
+    assert folder_for(extension("Beach.JPG")) == "Images"
+    assert folder_for(extension("ticket.pdf")) == "Documents"
+    assert folder_for(extension("song.mp3")) == "Music"
+    assert folder_for(extension("backup.zip")) == "Archives"
+    assert folder_for(extension("readme")) == "Other"
+}

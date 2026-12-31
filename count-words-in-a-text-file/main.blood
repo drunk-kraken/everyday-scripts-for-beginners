@@ -1,0 +1,30 @@
+// 02 Word count: count the words and lines in a text file. Unofficial, by The Drunk Kraken.
+namespace wordcount
+
+pub fn count_words(text: str) -> u64 {
+    text.split_whitespace().len()
+}
+
+pub fn count_lines(text: str) -> u64 {
+    text.lines().len()
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    let path = if args.len() > 0 { args[0].clone() } else { "notes.txt" }
+    try {
+        let text = std.sys.Fs.read_text(path)?
+        std.sys.Stdio.write_out("$path: ${count_words(text)} words, ${count_lines(text)} lines\n")?
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Could not read $path. Is the file name spelled right?")
+            1
+        }
+    }
+}
+
+test "counts words and lines" {
+    assert count_words("one two\nthree\n") == 3
+    assert count_lines("one two\nthree\n") == 2
+}

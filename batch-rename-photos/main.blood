@@ -1,0 +1,60 @@
+// 03 Rename photos: give every photo in a folder a tidy numbered name. Unofficial, by The Drunk Kraken.
+// Safe by default: it only shows the new names. Add "go" to really rename: blood run -- go
+namespace rename
+
+pub fn extension(name: str) -> str {
+    let parts = name.split(".")
+    if parts.len() < 2 { return "" }
+    let ext = parts[parts.len() - 1].clone()
+    ".${std.text.ascii_lower_str(ext)}"
+}
+
+pub fn new_name(prefix: str, number: u64, ext: str) -> str {
+    if number < 10 { "${prefix}-0$number$ext" } else { "${prefix}-$number$ext" }
+}
+
+pub fn move_file(from: str, to: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
+    let cmd = std.sys.command("mv")
+    std.sys.arg(mut cmd, "-n")
+    std.sys.arg(mut cmd, from)
+    std.sys.arg(mut cmd, to)
+    let _ = std.sys.Process.run(cmd)?
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let folder = "photos"
+    let prefix = "holiday"
+    let args = std.os.args()
+    let really = args.len() > 0 && args[0] == "go"
+    try {
+        let names: Vec<str> = []
+        for e in std.sys.Fs.list(folder)? {
+            if e.kind is .File && !e.name.starts_with(".") { names.push(e.name.clone()) }
+        }
+        names.sort()
+        let n = 1
+        for name in names {
+            let target = new_name(prefix, n, extension(name))
+            if really {
+                move_file(std.path.join(folder, name), std.path.join(folder, target))?
+                std.sys.Stdio.write_out("Renamed $name -> $target\n")?
+            } else {
+                std.sys.Stdio.write_out("Would rename $name -> $target\n")?
+            }
+            n += 1
+        }
+        if !really { std.sys.Stdio.write_out("Preview only. Run: blood run -- go\n")? }
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Something went wrong. Is there a folder called $folder next to main.blood?")
+            1
+        }
+    }
+}
+
+test "numbered names keep the extension" {
+    assert new_name("holiday", 3, ".jpg") == "holiday-03.jpg"
+    assert new_name("holiday", 12, ".png") == "holiday-12.png"
+    assert extension("IMG_2931.JPG") == ".jpg"
+}

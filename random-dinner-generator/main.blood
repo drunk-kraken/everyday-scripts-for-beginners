@@ -1,0 +1,60 @@
+// 10 Dinner picker: let the computer pick tonight's dinner from your list. Unofficial, by The Drunk Kraken.
+// blood run        picks one idea at random
+// blood run -- 3   shows 3 different ideas
+namespace dinner
+
+pub fn pick(ideas: Vec<str>, count: u64, seed: u64) -> Vec<str> {
+    let pool = ideas.clone()
+    let rng = std.rand.Rng { state: seed | 1 }
+    let out: Vec<str> = []
+    let n = if count < pool.len() { count } else { pool.len() }
+    for _ in 0..n {
+        let i = rng.below(pool.len())
+        out.push(pool[i].clone())
+        // swap the chosen idea to the end and shrink the pool, so it is not picked twice
+        let last = pool.len() - 1
+        let tmp = pool[last].clone()
+        pool[last] = pool[i].clone()
+        pool[i] = tmp
+        let _ = pool.pop() ?? ""
+    }
+    out
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Clock } {
+    let path = "ideas.txt"
+    let args = std.os.args()
+    let count = if args.len() > 0 { std.num.parse_u64(args[0]) ?? 1 } else { 1 }
+    try {
+        let ideas: Vec<str> = []
+        for line in std.sys.Fs.read_text(path)?.lines() {
+            if !line.trim().is_empty() { ideas.push(line.trim()) }
+        }
+        if ideas.is_empty() {
+            std.sys.Stdio.write_out("Your ideas.txt is empty. Write one dinner idea per line.\n")?
+            return 0
+        }
+        let seed = std.time.wall_ns().to_u64()
+        let chosen = pick(ideas, count, seed)
+        if chosen.len() == 1 {
+            std.sys.Stdio.write_out("Tonight's dinner: ${chosen[0]}\n")?
+        } else {
+            std.sys.Stdio.write_out("Dinner ideas:\n")?
+            for c in chosen { std.sys.Stdio.write_out("  - $c\n")? }
+        }
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Could not read $path. Is it in the same folder as main.blood?")
+            1
+        }
+    }
+}
+
+test "picks different ideas" {
+    let ideas: Vec<str> = ["Pizza", "Soup", "Tacos", "Salad"]
+    let three = pick(ideas, 3, 42)
+    assert three.len() == 3
+    assert three[0] != three[1] && three[1] != three[2] && three[0] != three[2]
+    assert pick(ideas, 10, 7).len() == 4
+}

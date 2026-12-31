@@ -1,0 +1,6 @@
+Package {
+    name: "categories"
+    version: "0.1.0"
+    entry: "categories.main"
+    toolchain: "0.0.28"
+}

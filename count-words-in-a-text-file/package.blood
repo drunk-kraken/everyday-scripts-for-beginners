@@ -1,0 +1,6 @@
+Package {
+    name: "wordcount"
+    version: "0.1.0"
+    entry: "wordcount.main"
+    toolchain: "0.0.28"
+}

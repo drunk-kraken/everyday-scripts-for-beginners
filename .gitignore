@@ -1,0 +1,4 @@
+target/
+.blood/
+**/shopping.txt
+.DS_Store

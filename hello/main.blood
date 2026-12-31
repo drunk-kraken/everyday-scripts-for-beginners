@@ -1,0 +1,17 @@
+// 01 Hello: your first Blood script. Unofficial, by The Drunk Kraken.
+namespace hello
+
+pub fn greeting(name: str) -> str {
+    "Hello, $name! Welcome aboard.\n"
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    let name = if args.len() > 0 { args[0].clone() } else { "curious human" }
+    std.sys.Stdio.write_out(greeting(name)) ?? ()
+    0
+}
+
+test "greets by name" {
+    assert greeting("Sam") == "Hello, Sam! Welcome aboard.\n"
+}

@@ -1,0 +1,78 @@
+// Sum whole numbers by category from a two-column CSV. Unofficial, by The Drunk Kraken.
+// data.csv looks like:
+// category,value
+// Food,120
+namespace categories
+
+pub fn summarize(input: str) -> str {
+    let groups: Map<str, u64> = Map.new()
+    let warnings = ""
+    let line_number: u64 = 0
+
+    for raw in input.lines() {
+        line_number += 1
+        let row = raw.trim()
+        if row.is_empty() { continue }
+        if line_number == 1 && std.text.ascii_lower_str(row.replace(" ", "")) == "category,value" { continue }
+
+        let fields = row.split(",")
+        if fields.len() != 2 {
+            warnings.push("Line $line_number ignored: use two columns, category,value.\n")
+            continue
+        }
+        let label = std.text.ascii_lower_str(fields[0].trim())
+        let value = std.num.parse_u64(fields[1].trim()) ?? 1000000001
+        if label.is_empty() || value > 1000000000 {
+            warnings.push("Line $line_number ignored: use a category and a whole number from 0 to 1000000000.\n")
+            continue
+        }
+        let previous = groups.lookup(label) ?? 0
+        if previous + value > 1000000000000 {
+            warnings.push("Line $line_number ignored: category total is too large.\n")
+            continue
+        }
+        groups.insert(label, previous + value)
+    }
+
+    let labels: Vec<str> = []
+    for key in groups.keys_view() {
+        labels.push(key.clone())
+    }
+    labels.sort()
+
+    let report = warnings.clone()
+    if labels.is_empty() {
+        report.push("No valid rows found in the file.\n")
+    } else {
+        for label in labels {
+            let sum = groups.lookup(label) ?? 0
+            report.push("$label -> $sum\n")
+        }
+    }
+    report
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let options = std.os.args()
+    let filename = if options.is_empty() { "data.csv" } else { options[0].clone() }
+    try {
+        let input = std.sys.Fs.read_text(filename)?
+        std.sys.Stdio.write_out(summarize(input))?
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Could not open $filename. Put the file next to main.blood and check its name.")
+            1
+        }
+    }
+}
+
+test "combines and sorts categories" {
+    let sample = "category,value\nFood,120\nTransport,45\nfood,30\n"
+    assert summarize(sample) == "food -> 150\ntransport -> 45\n"
+}
+
+test "reports invalid values" {
+    assert summarize("Food,$$12\n") == "Line 1 ignored: use a category and a whole number from 0 to 1000000000.\nNo valid rows found in the file.\n"
+    assert summarize("") == "No valid rows found in the file.\n"
+}

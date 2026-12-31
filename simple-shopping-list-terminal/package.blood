@@ -1,0 +1,6 @@
+Package {
+    name: "shopping"
+    version: "0.1.0"
+    entry: "shopping.main"
+    toolchain: "0.0.28"
+}

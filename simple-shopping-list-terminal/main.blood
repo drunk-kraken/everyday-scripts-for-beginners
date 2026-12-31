@@ -1,0 +1,104 @@
+// A shopping list kept in shopping.txt. Unofficial, by The Drunk Kraken.
+// Commands: add <item>, bought <number>, clear
+namespace shopping
+
+pub struct Entry {
+    item: str
+    purchased: bool
+}
+
+pub fn decode(saved: str) -> Vec<Entry> {
+    let entries: Vec<Entry> = []
+    for raw in saved.lines() {
+        let line = raw.trim()
+        if line.starts_with("BOUGHT | ") {
+            entries.push(Entry { item: line[9..line.len()].clone(), purchased: true })
+        } else if line.starts_with("NEED | ") {
+            entries.push(Entry { item: line[7..line.len()].clone(), purchased: false })
+        } else if !line.is_empty() {
+            entries.push(Entry { item: line, purchased: false })
+        }
+    }
+    entries
+}
+
+pub fn encode(entries: Vec<Entry>) -> str {
+    let saved = ""
+    for e in entries {
+        let label = if e.purchased { "BOUGHT" } else { "NEED" }
+        let name = e.item.clone()
+        saved.push("$label | $name\n")
+    }
+    saved
+}
+
+pub fn describe(entries: Vec<Entry>) -> str {
+    if entries.is_empty() { return "Your shopping list is empty.\n" }
+    let screen = ""
+    for i in 0..entries.len() {
+        let number = i + 1
+        let name = entries[i].item.clone()
+        let state = if entries[i].purchased { "bought" } else { "need to buy" }
+        screen.push("$number) $name ($state)\n")
+    }
+    screen
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let file = "shopping.txt"
+    let words = std.os.args()
+    try {
+        let saved = if std.sys.Fs.exists(file)? { std.sys.Fs.read_text(file)? } else { "" }
+        let entries = decode(saved)
+        if words.is_empty() {
+            std.sys.Stdio.write_out(describe(entries))?
+            return 0
+        }
+
+        match words[0] {
+            "add" => {
+                let item = std.text.join(words.slice(1, words.len()), " ").trim()
+                if item.is_empty() {
+                    std.sys.Stdio.eprintln("Say what to buy. Example: blood run -- add brown rice")
+                    return 1
+                }
+                entries.push(Entry { item: item, purchased: false })
+            },
+            "bought" => {
+                let number = if words.len() == 2 { std.num.parse_u64(words[1]) ?? 0 } else { 0 }
+                if number == 0 || number > entries.len() {
+                    std.sys.Stdio.eprintln("Choose an item number from your list. See the list with: blood run")
+                    return 1
+                }
+                entries[number - 1].purchased = true
+            },
+            "clear" => {
+                if words.len() != 2 || words[1] != "yes" {
+                    std.sys.Stdio.write_out("This empties the whole shopping list. To confirm, run: blood run -- clear yes\n")?
+                    return 0
+                }
+                entries.clear()
+            },
+            _ => {
+                std.sys.Stdio.eprintln("Use add <item>, bought <number>, or clear. With no words, the command shows your list.")
+                return 1
+            }
+        }
+        std.sys.write_text(file, encode(entries))?
+        std.sys.Stdio.write_out(describe(entries))?
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Could not open or update shopping.txt.")
+            1
+        }
+    }
+}
+
+test "saved list keeps purchased items" {
+    let saved = "BOUGHT | brown rice\nNEED | milk\n"
+    let entries = decode(saved)
+    assert entries.len() == 2
+    assert entries[0].purchased
+    assert encode(entries) == saved
+}
