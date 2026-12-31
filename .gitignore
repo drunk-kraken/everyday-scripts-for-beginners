@@ -2,3 +2,4 @@ target/
 .blood/
 **/shopping.txt
 .DS_Store
+/split-a-text-file/*.part-*.txt

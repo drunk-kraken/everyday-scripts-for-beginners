@@ -1,0 +1,78 @@
+// Split a text file into smaller files. Unofficial, by The Drunk Kraken.
+// Usage: blood run -- notes.txt 4
+namespace splitter
+
+pub fn chunk_count(total: u64, size: u64) -> u64 {
+    if size == 0 { return 0 }
+    (total + size - 1) / size
+}
+
+pub fn chunk(input: str, start: u64, size: u64) -> str {
+    let result = ""
+    let index: u64 = 0
+    for line in input.lines() {
+        if index >= start && index < start + size {
+            result.push("$line\n")
+        }
+        index += 1
+    }
+    result
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() > 2 {
+        std.sys.Stdio.eprintln("Use: blood run -- notes.txt 4 (file name, then lines per part).")
+        return 1
+    }
+    let filename = if args.len() > 0 { args[0].clone() } else { "notes.txt" }
+    let size = if args.len() == 2 { std.num.parse_u64(args[1]) ?? 0 } else { 4 }
+    if size == 0 || size > 100000 {
+        std.sys.Stdio.eprintln("Choose a whole number of lines from 1 to 100000. Example: blood run -- notes.txt 4")
+        return 1
+    }
+
+    try {
+        let input = std.sys.Fs.read_text(filename)?
+        let total = input.lines().len()
+        if total == 0 {
+            std.sys.Stdio.write_out("$filename is empty. Nothing to split.\n")?
+            return 0
+        }
+        let parts = chunk_count(total, size)
+
+        // Check every destination before writing anything.
+        for i in 0..parts {
+            let number = i + 1
+            let output = "$filename.part-$number.txt"
+            if std.sys.Fs.exists(output)? {
+                std.sys.Stdio.eprintln("$output already exists. Move or delete the old parts, or use another input file. Nothing was written.")
+                return 1
+            }
+        }
+
+        for i in 0..parts {
+            let number = i + 1
+            let output = "$filename.part-$number.txt"
+            std.sys.write_text(output, chunk(input, i * size, size))?
+            std.sys.Stdio.write_out("Created $output\n")?
+        }
+        std.sys.Stdio.write_out("Done. The original $filename is unchanged.\n")?
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Could not split $filename. Check that the file is a plain text file next to main.blood and that you can save files in this folder.")
+            1
+        }
+    }
+}
+
+test "counts the parts" {
+    assert chunk_count(10, 4) == 3
+    assert chunk_count(8, 4) == 2
+}
+
+test "keeps blank lines" {
+    assert chunk("one\n\ntwo\nthree\n", 0, 2) == "one\n\n"
+    assert chunk("one\n\ntwo\nthree\n", 2, 2) == "two\nthree\n"
+}
