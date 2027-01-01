@@ -2,9 +2,9 @@
 
 Free beginner script templates to automate boring tasks: rename a whole folder of photos, sort downloads, count words, add up expenses, keep a shopping list, pick dinner, split a big text file, and remove duplicate lines. Hoist the sails and let a small script do the chores.
 
-Written in [Blood](https://github.com/anomalyco/blood), a new programming language. **Unofficial, by The Drunk Kraken.** You don't need to know much programming to run them. Every script here was checked with Blood 0.0.28 on Linux.
+Written in [Blood](https://github.com/anomalyco/blood), a new programming language. **Unofficial, by The Drunk Kraken.** You don't need to know much programming to run them. Every script here was checked with Blood 0.0.30 on Linux.
 
-> **Heads up: Blood is pre-alpha.** These materials use Blood 0.0.28. Blood changes often, and a newer version may break these scripts. Check your version with `blood --version`.
+> **Heads up: Blood is pre-alpha.** These materials use Blood 0.0.30. Blood changes often, and a newer version may break these scripts. Check your version with `blood --version`.
 
 **New here? [Start on Blood Harbor](https://drunk-kraken.github.io/blood-harbor/start/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-intro)** with a plain-English introduction.
 
@@ -24,7 +24,7 @@ Written in [Blood](https://github.com/anomalyco/blood), a new programming langua
 
 ## Quick start
 
-1. Follow the [installation guide](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-install) to install Blood and Clang. On Windows, use WSL (Windows Subsystem for Linux). If a newer version of Blood complains, run `blood toolchain install 0.0.28`.
+1. Follow the [installation guide](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-install) to install Blood and Clang. On Windows, use WSL (Windows Subsystem for Linux). If a newer version of Blood complains, run `blood toolchain install 0.0.30`.
 2. Click **Use this template** to make your own copy, or download this repository and unzip it.
 3. Open a terminal inside the folder you want. For the first script:
 

@@ -4,7 +4,7 @@
 
 ## How to run it
 
-Install Blood 0.0.28 and Clang first. [Start here on Blood Harbor](https://drunk-kraken.github.io/blood-harbor/start/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-organize-downloads-start). Open a terminal in this folder, then run:
+Install Blood 0.0.30 and Clang first. [Start here on Blood Harbor](https://drunk-kraken.github.io/blood-harbor/start/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-organize-downloads-start). Open a terminal in this folder, then run:
 
 ```sh
 blood run         # preview
@@ -19,6 +19,6 @@ The sample files are empty placeholders. Try copies of your own files first, and
 
 Read the full free guide: [Organize downloads by file type](https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-organize-downloads).
 
-> **Heads up: Blood is pre-alpha.** These materials use Blood 0.0.28. Blood changes often, and a newer version may break these scripts. Check your version with `blood --version`.
+> **Heads up: Blood is pre-alpha.** These materials use Blood 0.0.30. Blood changes often, and a newer version may break these scripts. Check your version with `blood --version`.
 
 Unofficial, by The Drunk Kraken. Not affiliated with Anomaly or the Blood team.

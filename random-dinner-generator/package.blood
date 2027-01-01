@@ -2,5 +2,5 @@ Package {
     name: "dinner"
     version: "0.1.0"
     entry: "dinner.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }
