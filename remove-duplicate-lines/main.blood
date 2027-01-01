@@ -1,0 +1,74 @@
+// Remove duplicate lines from a list. Unofficial, by The Drunk Kraken.
+// Usage: blood run -- list.txt
+//        blood run -- list.txt ignore-case
+namespace dedup
+
+pub fn unique_lines(input: str, ignore_case: bool) -> Vec<str> {
+    let result: Vec<str> = []
+    let seen = Set.new<str>()
+    for line in input.lines() {
+        let item = line.trim()
+        if !item.is_empty() {
+            let key = if ignore_case { std.text.ascii_lower_str(item) } else { item.clone() }
+            if !seen.contains(key) {
+                seen.insert(key.clone())
+                result.push(item.clone())
+            }
+        }
+    }
+    result
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() > 2 || (args.len() == 2 && args[1] != "ignore-case") {
+        std.sys.Stdio.eprintln("Use: blood run -- list.txt, or add ignore-case at the end.")
+        return 1
+    }
+    let filename = if args.len() > 0 { args[0].clone() } else { "list.txt" }
+    let ignore_case = args.len() == 2
+    let output = "$filename.unique.txt"
+
+    try {
+        let input = std.sys.Fs.read_text(filename)?
+        let items = unique_lines(input, ignore_case)
+        if items.is_empty() {
+            std.sys.Stdio.write_out("$filename has no items. Nothing was written.\n")?
+            return 0
+        }
+        if std.sys.Fs.exists(output)? {
+            std.sys.Stdio.eprintln("$output already exists. Move or delete it, or use another input file. Nothing was written.")
+            return 1
+        }
+
+        let content = ""
+        for item in items {
+            content.push("$item\n")
+        }
+        let duplicates: u64 = 0
+        for line in input.lines() {
+            if !line.trim().is_empty() { duplicates += 1 }
+        }
+        duplicates -= items.len()
+        std.sys.write_text(output, content)?
+        std.sys.Stdio.write_out("Created $output\n")?
+        std.sys.Stdio.write_out("Kept ${items.len()} items. Removed $duplicates duplicate lines.\n")?
+        std.sys.Stdio.write_out("The original $filename is unchanged.\n")?
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Could not clean $filename. Check that the file is a plain text file next to main.blood and that you can save files in this folder.")
+            1
+        }
+    }
+}
+
+test "keeps the first copy and the original order" {
+    let items = unique_lines("Milk\nEggs\n  Milk  \n\nBread\n", false)
+    assert std.text.join(items, ",") == "Milk,Eggs,Bread"
+}
+
+test "ignores English capital letters only when asked" {
+    assert unique_lines("Milk\nmilk\nMILK\n", false).len() == 3
+    assert unique_lines("Milk\nmilk\nMILK\n", true).len() == 1
+}

@@ -3,3 +3,4 @@ target/
 **/shopping.txt
 .DS_Store
 /split-a-text-file/*.part-*.txt
+/remove-duplicate-lines/*.unique.txt

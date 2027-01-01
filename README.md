@@ -1,6 +1,6 @@
 # Everyday scripts for beginners
 
-Free beginner script templates to automate boring tasks: rename a whole folder of photos, sort downloads, count words, add up expenses, keep a shopping list, pick dinner, and split a big text file. Hoist the sails and let a small script do the chores.
+Free beginner script templates to automate boring tasks: rename a whole folder of photos, sort downloads, count words, add up expenses, keep a shopping list, pick dinner, split a big text file, and remove duplicate lines. Hoist the sails and let a small script do the chores.
 
 Written in [Blood](https://github.com/anomalyco/blood), a new programming language. **Unofficial, by The Drunk Kraken.** You don't need to know much programming to run them. Every script here was checked with Blood 0.0.28 on Linux.
 
@@ -20,6 +20,7 @@ Written in [Blood](https://github.com/anomalyco/blood), a new programming langua
 | [Shopping list in the terminal](simple-shopping-list-terminal/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-simple-shopping-list-terminal) |
 | [Organize downloads by file type](organize-downloads/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-organize-downloads) |
 | [Split a big text file](split-a-text-file/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-split-a-text-file) |
+| [Remove duplicate lines from a text file](remove-duplicate-lines/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-remove-duplicate-lines) |
 
 ## Quick start
 
