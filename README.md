@@ -21,6 +21,7 @@ Written in [Blood](https://github.com/anomalyco/blood), a new programming langua
 | [Organize downloads by file type](organize-downloads/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-organize-downloads) |
 | [Split a big text file](split-a-text-file/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-split-a-text-file) |
 | [Remove duplicate lines from a text file](remove-duplicate-lines/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-remove-duplicate-lines) |
+| [Turn a plain text list into a checklist](turn-a-list-into-a-checklist/) | [Free guide](https://drunk-kraken.github.io/blood-harbor/guides/turn-a-list-into-a-checklist/?utm_source=github&utm_medium=repo&utm_campaign=blood-ene&utm_content=everyday-scripts-for-beginners-table-turn-a-list-into-a-checklist) |
 
 ## Quick start
 

@@ -1,0 +1,70 @@
+// Turn a plain list into a checklist. Unofficial, by The Drunk Kraken.
+// Usage: blood run -- list.txt
+//        blood run -- list.txt numbered
+namespace checklist
+
+pub fn make_checklist(input: str, numbered: bool) -> Vec<str> {
+    let result: Vec<str> = []
+    let number: u64 = 1
+    for line in input.lines() {
+        let item = line.trim()
+        if !item.is_empty() {
+            if numbered {
+                result.push("$number. $item")
+            } else {
+                result.push("- [ ] $item")
+            }
+            number += 1
+        }
+    }
+    result
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() > 2 || (args.len() == 2 && args[1] != "numbered") {
+        std.sys.Stdio.eprintln("Use: blood run -- list.txt, or add numbered at the end.")
+        return 1
+    }
+    let filename = if args.len() > 0 { args[0].clone() } else { "list.txt" }
+    let numbered = args.len() == 2
+    let output = if numbered { "$filename.numbered.txt" } else { "$filename.checklist.md" }
+
+    try {
+        let input = std.sys.Fs.read_text(filename)?
+        let items = make_checklist(input, numbered)
+        if items.is_empty() {
+            std.sys.Stdio.write_out("$filename has no items. Nothing was written.\n")?
+            return 0
+        }
+        if std.sys.Fs.exists(output)? {
+            std.sys.Stdio.eprintln("$output already exists. Move or delete it, or use another input file. Nothing was written.")
+            return 1
+        }
+
+        let content = ""
+        for item in items {
+            content.push("$item\n")
+        }
+        std.sys.write_text(output, content)?
+        std.sys.Stdio.write_out("Created $output\n")?
+        std.sys.Stdio.write_out("Added ${items.len()} items.\n")?
+        std.sys.Stdio.write_out("The original $filename is unchanged.\n")?
+        0
+    } catch {
+        _ => {
+            std.sys.Stdio.eprintln("Could not convert $filename. Check that the file is a plain text file in the project folder and that you can save files there.")
+            1
+        }
+    }
+}
+
+test "makes a checklist and skips blank lines" {
+    let items = make_checklist("Pack a hat\n\n  Fill water bottle  \nTake snacks\n", false)
+    assert std.text.join(items, ",") == "- [ ] Pack a hat,- [ ] Fill water bottle,- [ ] Take snacks"
+}
+
+test "numbers only the lines with items" {
+    let items = make_checklist("Wash hands\n\nCut apples\n", true)
+    assert std.text.join(items, ",") == "1. Wash hands,2. Cut apples"
+}

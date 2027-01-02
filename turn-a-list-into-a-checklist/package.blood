@@ -1,0 +1,6 @@
+Package {
+    name: "checklist"
+    version: "0.1.0"
+    entry: "checklist.main"
+    toolchain: "0.0.30"
+}
